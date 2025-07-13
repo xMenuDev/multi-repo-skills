@@ -8,4 +8,5 @@ Create the following symlinks pointing to .github/copilot-instructions.md in the
 - AGENTS.md
 - GEMINI.md
 
-Use command: ls -s .github/copilot-instructions.md {filename}
+Use command: ln -s .github/copilot-instructions.md {filename}
+Execute all commands in a single terminal run, separated by &&.
