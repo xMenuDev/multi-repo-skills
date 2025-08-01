@@ -15,4 +15,5 @@ Then, for each first-level subfolder that contains a .github/copilot-instruction
 - Please do not add any additional titles; include the original content exactly as is, without any wrappers.
 - If the copied content already contains headings using #, add one extra # to each to shift them one level deeper.
 - If the copied content contains relative paths to files or folders, adjust the paths to reflect the new location in the root file.
+- If the copied content contains `docker` commands, ensure they are prefixed with `cd {folder-name-x} &&` to change to the correct directory before running the command.
 - Process folders in alphabetical order.
