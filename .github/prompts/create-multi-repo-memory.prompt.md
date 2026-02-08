@@ -1,6 +1,6 @@
 ---
-mode: 'agent'
-model: GPT-4o
+agent: 'agent'
+model: GPT-4o (copilot)
 description: 'Generate a unified memory for AI agents in a multi-repo workspace'
 ---
 Create or update the following file (used as memory for the GitHub Copilot agent) in the root of the current working directory: `AGENTS.md`
