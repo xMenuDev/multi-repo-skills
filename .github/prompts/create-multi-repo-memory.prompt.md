@@ -1,9 +1,10 @@
 ---
 agent: 'agent'
-model: GPT-4o (copilot)
+model: GPT-4.1 (copilot)
 description: 'Generate a unified memory for AI agents in a multi-repo workspace'
 ---
-Create or update the following file (used as memory for the GitHub Copilot agent) in the root of the current working directory: `AGENTS.md`
+Create or update the following file (used as memory for the GitHub Copilot agent) in the root of the current working directory: `AGENTS.md`.
+If the file already contains any text, ignore it completely and clear the file before proceeding.
 
 Then, for each first-level subfolder that contains a AGENTS.md file, append its content to the root-level file using the following template:
 

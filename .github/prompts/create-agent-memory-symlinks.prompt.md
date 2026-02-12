@@ -1,6 +1,6 @@
 ---
 agent: 'agent'
-model: GPT-4.1 (copilot)
+model: GPT-4o (copilot)
 description: 'Create AI agent memories as symlink to Copilot custom instructions'
 ---
 Create the following symlinks pointing to AGENTS.md in the root of the project:
