@@ -4,7 +4,36 @@ A collection of GitHub Copilot Prompt files useful for single repo or multi-repo
 
 ## Getting started
 
-Copy the `.github/prompts` folder (or just the prompt files needed) into your project's `.github/prompts`.
+Copy the `.github/prompts` folder (or only the prompt files you need) into `.github/prompts` in your target location: either the single project root or the root folder of the multi-repo workspace.
+
+## Available prompts
+
+In **VS Code**, run the following slash commands in **GitHub Copilot Chat**.
+
+### create-multi-repo-symlinks
+- **Description:** Creates symlinks to folders specified by the user.
+- **Usage:**
+  ```text
+  /create-multi-repo-symlinks <folder-path-1> <folder-path-2> [...]
+  ```
+- **Example:**
+  ```text
+  /create-multi-repo-symlinks to ../xmenu and ../xmenu-fe
+  ```
+
+### create-multi-repo-memory
+- **Description:** Generates a unified memory file for AI agents in a multi-repo workspace.
+- **Usage:**
+  ```text
+  /create-multi-repo-memory
+  ```
+
+### create-agent-memory-symlinks
+- **Description:** Creates symlinks to `AGENTS.md` in the project root for assisted-development AI agents that do not yet follow the [AGENTS.md standard](https://agents.md/).
+- **Usage:**
+  ```text
+  /create-agent-memory-symlinks
+  ```
 
 ## Prompt files reference
 
