@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "everything": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-everything"]
+    },
+    "hello-world": {
+      "command": "npx",
+      "args": ["-y", "mcp-hello-world"]
+    }
+  }
+}

@@ -4,3 +4,8 @@
 # Test outputs from /create-agent-memory-symlinks
 /CLAUDE.md
 /GEMINI.md
+
+# Test outputs from /create-multi-repo-mcp-config
+/.mcp.json
+/.vscode/mcp.json
+/.codex/config.toml

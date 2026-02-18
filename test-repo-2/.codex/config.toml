@@ -1,0 +1,7 @@
+[mcp_servers.everything]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-everything"]
+
+[mcp_servers.hello-world]
+command = "npx"
+args = ["-y", "mcp-hello-world"]
