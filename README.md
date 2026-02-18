@@ -28,18 +28,25 @@ In **VS Code**, run the following slash commands in **GitHub Copilot Chat**.
   /create-multi-repo-memory
   ```
 
-### create-multi-repo-mcp-config
-- **Description:** Generates unified MCP server configuration files for VS Code and Claude by merging configs from all sub-repos in the workspace.
-- **Usage:**
-  ```text
-  /create-multi-repo-mcp-config
-  ```
-
 ### create-agent-memory-symlinks
 - **Description:** Creates symlinks to `AGENTS.md` in the project root for assisted-development AI agents that do not yet follow the [AGENTS.md standard](https://agents.md/).
 - **Usage:**
   ```text
   /create-agent-memory-symlinks
+  ```
+
+### create-multi-repo-mcp-config
+- **Description:** Generates unified MCP server configuration files for VS Code, Claude Code, and Codex by merging configs from all sub-repos in the workspace.
+- **Usage:**
+  ```text
+  /create-multi-repo-mcp-config
+  ```
+
+### create-multi-repo-skills
+- **Description:** Collects all skills from `.agents/skills/` across sub-repos, copies them into a unified root `.agents/skills/` folder, and creates `.claude/skills/` symlinks pointing into it.
+- **Usage:**
+  ```text
+  /create-multi-repo-skills
   ```
 
 ## Prompt files reference

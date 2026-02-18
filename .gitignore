@@ -9,3 +9,7 @@
 /.mcp.json
 /.vscode/mcp.json
 /.codex/config.toml
+
+# Test outputs from /create-multi-repo-skills
+/.agents/
+/.claude/
