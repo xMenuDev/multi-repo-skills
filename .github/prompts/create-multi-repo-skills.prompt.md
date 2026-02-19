@@ -19,7 +19,7 @@ Group discovered skills by `<skill-name>` across all sub-folders.
 
 ## Step 3 – Copy skills to root
 
-For each resolved skill, copy it into the root `.agents/skills/` folder:
+For each resolved skill, copy the **entire folder** and all its contents into the root `.agents/skills/` folder by executing:
 ```
 cp -r <subfolder>/.agents/skills/<skill-name> .agents/skills/<skill-name>
 ```
