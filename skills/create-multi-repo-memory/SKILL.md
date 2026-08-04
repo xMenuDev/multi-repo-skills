@@ -27,4 +27,7 @@ content to the root-level file using the following template:
 - If the copied content already contains headings using `#`, add one extra `#` to each to shift them one level deeper.
 - If the copied content contains relative paths to files or folders, adjust the paths to reflect the new location in the root file.
 - If the copied content contains `docker` commands, ensure they are prefixed with `cd {folder-name-x} &&` to change to the correct directory before running the command.
-- Process folders in alphabetical order.
+- Enumerate the subfolders with a `*/` glob and process them in that order: it follows the
+  symlinks sub-repos usually are, sorts, and skips dot-directories. `find -type d` misses
+  symlinked sub-repos, which would silently produce a partial file — and the previous one
+  has already been cleared by then.

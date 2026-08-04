@@ -11,6 +11,16 @@ Create the following symlinks pointing to `AGENTS.md` in the root of the project
 - `CLAUDE.md`
 - `GEMINI.md`
 
-Use command: `ln -s AGENTS.md {filename}`
+For each, skip and report it if it exists and is not a symlink
+(`[ -e <filename> ] && [ ! -L <filename> ]`) — it is hand-written memory that `-f` would
+delete. Otherwise:
 
-Execute all commands in a single terminal run, separated by `&&`.
+```
+ln -sfn AGENTS.md <filename>
+```
+
+Execute all commands in a single terminal run, but independently — a skipped file must not
+stop the other one.
+
+Then verify each link resolves to a file (`[ -f ]`) — `ln` creates broken links with exit
+0. A broken link means `AGENTS.md` does not exist yet; report it.

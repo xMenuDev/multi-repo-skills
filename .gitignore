@@ -13,3 +13,6 @@
 # Test outputs from /create-multi-repo-skills
 /.agents/
 /.claude/
+
+# Test output from installing the skills with the Skills CLI
+/skills-lock.json
