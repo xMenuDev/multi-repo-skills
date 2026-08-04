@@ -1,14 +1,31 @@
-# GitHub Copilot Prompts
+# Agent Skills
 
-A collection of GitHub Copilot Prompt files useful for single repo or multi-repo workspaces.
+A collection of [Agent Skills](https://agents.md/) useful for single repo or multi-repo workspaces.
+
+Every skill runs only when you invoke it explicitly, and is never triggered automatically
+by the model. The mechanism is agent-specific, so it is declared twice:
+
+| Agent | Declaration | Explicit invocation |
+|---|---|---|
+| Claude Code | `disable-model-invocation: true` in the `SKILL.md` frontmatter | `/skill-name` |
+| Codex | `policy.allow_implicit_invocation: false` in `agents/openai.yaml` | `$skill-name` |
+
+Agents that support neither key simply ignore both, and may auto-invoke the skills.
 
 ## Getting started
 
-Copy the `.github/prompts` folder (or only the prompt files you need) into `.github/prompts` in your target location: either the single project root or the root folder of the multi-repo workspace.
+Install with the [Skills CLI](https://github.com/vercel-labs/skills), from the target
+location — either the single project root or the root folder of the multi-repo workspace:
 
-## Available prompts
+```bash
+# Pick interactively which skills to install
+npx skills add https://gitlab.com/xmenu/multi-repo-skills
+```
 
-In **VS Code**, run the following slash commands in **GitHub Copilot Chat**.
+## Available skills
+
+Invoke the following in your agent's chat. The usage examples use the Claude Code
+`/skill-name` syntax; on Codex use `$skill-name` instead.
 
 ### create-multi-repo-symlinks
 - **Description:** Creates symlinks to folders specified by the user.
@@ -18,7 +35,7 @@ In **VS Code**, run the following slash commands in **GitHub Copilot Chat**.
   ```
 - **Example:**
   ```text
-  /create-multi-repo-symlinks to ../xmenu and ../xmenu-fe
+  /create-multi-repo-symlinks ../my-backend ../my-frontend
   ```
 
 ### create-multi-repo-memory
@@ -49,11 +66,12 @@ In **VS Code**, run the following slash commands in **GitHub Copilot Chat**.
   /create-multi-repo-skills
   ```
 
-## Prompt files reference
+## Skills reference
 
-- [Customize AI responses in VS Code](https://code.visualstudio.com/docs/copilot/copilot-customization#_prompt-files-experimental)
-- [Adding repository custom instructions for GitHub Copilot](https://docs.github.com/en/copilot/how-tos/custom-instructions/adding-repository-custom-instructions-for-github-copilot#enabling-and-using-prompt-files)
+- [AGENTS.md standard](https://agents.md/)
+- [Claude Code skills](https://code.claude.com/docs/en/skills)
+- [Customize AI responses in VS Code](https://code.visualstudio.com/docs/copilot/customization/overview)
 
 ## Test assets
 
-This repository contains some extra assets to test the prompts.
+This repository contains some extra assets to test the skills.
