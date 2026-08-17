@@ -12,6 +12,15 @@ by the model. The mechanism is agent-specific, so it is declared twice:
 
 Agents that support neither key simply ignore both, and may auto-invoke the skills.
 
+## How the skills work
+
+Each skill is a thin wrapper around a script in its own `scripts/` folder. The agent runs
+the script and reports what it did; it does not merge, copy or link anything itself. The
+work is therefore deterministic and testable, and re-running a skill produces the same
+result every time.
+
+Requirements: `bash` and `node` — the latter is already needed to install the skills.
+
 ## Getting started
 
 Install with the [Skills CLI](https://github.com/vercel-labs/skills), from the target
@@ -72,6 +81,22 @@ Invoke the following in your agent's chat. The usage examples use the Claude Cod
 - [Claude Code skills](https://code.claude.com/docs/en/skills)
 - [Customize AI responses in VS Code](https://code.visualstudio.com/docs/copilot/customization/overview)
 
+## Tests
+
+The scripts behind the skills have a test suite. It builds throwaway workspaces in a temp
+directory, so it never writes inside the repository:
+
+```bash
+# Run everything, or filter by test name
+tests/run-tests.sh
+tests/run-tests.sh mcp
+```
+
+`tests/run-tests.sh` holds the harness — workspace setup, fixtures, assertions — and sources
+one file of cases per skill from `tests/cases/`.
+
 ## Test assets
 
-This repository contains some extra assets to test the skills.
+The `test-repo-1` and `test-repo-2` folders are a hand-made multi-repo workspace: run the
+skills from the repository root to see them work end to end. Everything they generate at
+the root is git-ignored.

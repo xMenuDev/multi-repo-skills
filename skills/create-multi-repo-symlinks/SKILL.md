@@ -6,23 +6,37 @@ disable-model-invocation: true
 
 # Create Multi-Repo Symlinks
 
-Create symlinks in the current working directory pointing to folders provided by the user,
-each named after the target folder's basename.
+Create one symlink per folder given by the user, named after the target folder's basename,
+to assemble a multi-repo workspace.
 
-Folder paths (relative or absolute) may be passed as arguments when the skill is
-invoked — for example `/create-multi-repo-symlinks ../my-backend ../my-frontend`.
-Ask the user for the folder paths if none were provided. Two paths with the same basename
-would collide into one link — report them and skip both.
+## Run
 
-For each folder, skip and report the name if it exists and is not a symlink
-(`[ -e <basename> ] && [ ! -L <basename> ]`) — it is real content. Otherwise:
+`scripts/create-multi-repo-symlinks.sh` does the whole job. Pass the folder paths, relative
+or absolute, exactly as the user gave them — for example
+`/create-multi-repo-symlinks ../my-backend ../my-frontend`. Ask the user for the paths if
+none were provided; the script cannot proceed without them. Run it from the workspace root,
+never from the skill's own directory:
 
+```bash
+bash <skill-dir>/scripts/create-multi-repo-symlinks.sh ../my-backend ../my-frontend
 ```
-ln -sfn <folder-path> <basename>
-```
 
-Both flags are required: `-f` repoints an existing link, and without `-n` `ln` writes the
-link *inside* an existing directory or symlinked directory.
+`<skill-dir>` is the directory this `SKILL.md` sits in. Do not do the work by hand and do
+not reimplement it in the chat: the script is the specification.
 
-Then verify each link resolves to a directory (`[ -d ]`) — `ln` creates broken links with
-exit 0 — and report those that do not.
+## What the script guarantees
+
+- Safe to re-run: an existing link is repointed, and a path that exists and is not a
+  symlink is real content, left untouched and reported.
+- Two paths with the same basename would collide into one link: both are skipped.
+- A path that is not an existing directory, or that resolves to the workspace root itself,
+  is skipped instead of leaving a broken or self-referential link.
+- Each link is verified after creation, since `ln` creates broken links with exit 0.
+
+## Report
+
+The script prints one `[tag] target — detail` line per action, then a `summary:` line and a
+`status:` line. Turn that into a short summary for the user: what was linked, what was
+skipped and why. Quote every `[warning]` and `[error]` line as it is — those are the ones
+that need a decision. If the script exits non-zero, report the failure instead of working
+around it.
