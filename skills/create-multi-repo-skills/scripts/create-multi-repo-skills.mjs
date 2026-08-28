@@ -77,7 +77,20 @@ function subfolders() {
     })
 }
 
-/** Byte-for-byte comparison of two skill folders, symlinks included. */
+/**
+ * Normalize Markdown formatting that has no effect on its rendered content or instructions.
+ *
+ * Two trailing spaces after text can be a Markdown hard line break, so only whitespace on an
+ * otherwise empty line is ignored. Other file types remain byte-for-byte comparisons.
+ */
+function normalizedMarkdown(p) {
+  return fs
+    .readFileSync(p, 'utf8')
+    .replace(/\r\n/g, '\n')
+    .replace(/^[ \t]+(?=\n|$)/gm, '')
+}
+
+/** Compare two skill folders, symlinks included. */
 function sameTree(a, b) {
   const sa = lstat(a)
   const sb = lstat(b)
@@ -92,6 +105,9 @@ function sameTree(a, b) {
     const eb = fs.readdirSync(b).sort()
     if (ea.length !== eb.length || ea.some((name, i) => name !== eb[i])) return false
     return ea.every((name) => sameTree(path.join(a, name), path.join(b, name)))
+  }
+  if (path.extname(a).toLowerCase() === '.md' && path.extname(b).toLowerCase() === '.md') {
+    return normalizedMarkdown(a) === normalizedMarkdown(b)
   }
   if (sa.size !== sb.size) return false
   return fs.readFileSync(a).equals(fs.readFileSync(b))

@@ -27,8 +27,9 @@ not reimplement it in the chat: the script is the specification.
   dot-directories are skipped — including the root's own `.agents/skills/`, the merge
   destination — and the order is sorted. A subfolder that resolves to the workspace itself,
   or to a folder containing it, is skipped: the merge would read its own output.
-- Same-name skills are compared byte for byte across sub-repos: identical copies collapse
-  into one, and if what remains still disagrees, every variant is renamed to
+- Same-name skills are compared byte for byte across sub-repos, except that Markdown files
+  ignore CRLF/LF line-ending differences and whitespace on otherwise empty lines: identical
+  copies collapse into one, and if what remains still disagrees, every variant is renamed to
   `<subfolder-name>_<skill-name>` and **none keeps the plain name**, with `name:` in the
   copied `SKILL.md` rewritten to match. A listing showing one `shared` would otherwise hide
   that the sub-repos mean different things by it.
