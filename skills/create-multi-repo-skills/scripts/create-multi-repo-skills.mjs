@@ -182,6 +182,25 @@ for (const dir of [SKILLS_DIR, LINKS_DIR]) {
   }
 }
 
+// This script is often invoked from an agent sandbox. A workspace can be writable while a
+// mounted `.agents` or `.claude` subdirectory is read-only, which otherwise turns every
+// later per-skill mkdir into a misleading ENOENT error. Fail before discovery with the
+// actionable destination and let the caller request the necessary filesystem access.
+for (const dir of [SKILLS_DIR, LINKS_DIR]) {
+  const probe = path.join(dir, `.create-multi-repo-skills-write-probe-${process.pid}`)
+  try {
+    fs.writeFileSync(probe, '')
+    fs.unlinkSync(probe)
+  } catch (err) {
+    try {
+      fs.unlinkSync(probe)
+    } catch {
+      // The failed probe did not leave a removable file behind.
+    }
+    fatal(`${dir} is not writable: ${err.code ?? err.message} — rerun with filesystem access that permits writes there`)
+  }
+}
+
 // --- Step 1 – discover the skills of every sub-repo ------------------------------------
 
 /** @type {Map<string, {folder: string, src: string}[]>} */

@@ -21,6 +21,10 @@ node <skill-dir>/scripts/create-multi-repo-skills.mjs
 `<skill-dir>` is the directory this `SKILL.md` sits in. Do not do the work by hand and do
 not reimplement it in the chat: the script is the specification.
 
+If the script reports that `.agents/skills` or `.claude/skills` is not writable (for
+example `EROFS` in a sandbox), request filesystem access that permits writes there and rerun
+the exact command once. Do not manually copy the skills as a workaround.
+
 ## What the script guarantees
 
 - Sub-repos are enumerated like a shell glob would: symlinked sub-repos are followed,
