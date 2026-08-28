@@ -376,8 +376,13 @@ function writeFile(file, text) {
     report('unchanged', file, 'already up to date')
     return
   }
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  fs.writeFileSync(file, text)
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
+  } catch (err) {
+    report('warning', file, `could not write it: ${err.message} — left untouched`)
+    return
+  }
   report(existed ? 'updated' : 'created', file)
 }
 

@@ -27,6 +27,16 @@ node <skill-dir>/scripts/create-multi-repo-mcp-config.mjs
 `<skill-dir>` is the directory this `SKILL.md` sits in. Do not do the work by hand and do
 not reimplement it in the chat: the script is the specification.
 
+## Permission recovery
+
+Run the script with the workspace's ordinary permissions first. If its report says a root
+file could not be written because of `EACCES`, `EPERM`, or `EROFS`, re-run the **same script**
+once with the execution environment's elevated-permissions approval. Ask for that approval as
+part of the command execution; do not try to create or edit the generated config manually.
+This is needed when the agent sandbox exposes a configuration directory, such as `.codex/`, as
+read-only even though the user has authorized the requested generated config. If the elevated
+run still cannot write it, report that failure and leave the file untouched.
+
 ## What the script guarantees
 
 Each root file has two parts, with opposite rules:
@@ -63,9 +73,10 @@ Plus:
   unchanged. A root file that cannot be read is never overwritten — invalid JSON, or a TOML
   file with a value left open. TOML is not otherwise validated, so a syntax error further up
   a *source* file can be copied into the root file.
-- A root file that is a symlink, or whose directory resolves outside the workspace, is
-  reported and left untouched: writing would follow the link out of the workspace, and create
-  a file there if it dangles.
+- A root file that is a symlink, whose directory resolves outside the workspace, or whose
+  destination cannot be written is reported and left untouched: writing would follow the link
+  out of the workspace, create a file there if it dangles, or fail because the host protects
+  the directory.
 
 Merging adopts the servers the sub-repos define, and an MCP server is a command the host will
 run with the user's permissions. That is the point of the skill, not a flaw in it — but it
