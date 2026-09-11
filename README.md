@@ -36,6 +36,22 @@ npx skills add https://gitlab.com/xmenu/multi-repo-skills
 Invoke the following in your agent's chat. The usage examples use the Claude Code
 `/skill-name` syntax; on Codex use `$skill-name` instead.
 
+### create-multi-repo-workspace
+- **Description:** Initializes a whole multi-repo workspace in one run, by executing the
+  scripts of the five skills below in order. Install them all: the run stops before writing
+  anything if one is missing.
+- **Usage:**
+  ```text
+  /create-multi-repo-workspace [<folder-path-1> <folder-path-2> ...]
+  ```
+  Without folder paths the workspace is taken to be already assembled and the symlink step
+  is skipped. Re-run a single step with `--only <step>`, where `<step>` is one of
+  `symlinks`, `memory`, `agent-memory-symlinks`, `mcp-config`, `skills`.
+- **Example:**
+  ```text
+  /create-multi-repo-workspace ../my-backend ../my-frontend
+  ```
+
 ### create-multi-repo-symlinks
 - **Description:** Creates symlinks to folders specified by the user.
 - **Usage:**
