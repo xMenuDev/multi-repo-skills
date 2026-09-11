@@ -29,6 +29,9 @@ location — either the single project root or the root folder of the multi-repo
 ```bash
 # Pick interactively which skills to install
 npx skills add https://gitlab.com/xmenu/multi-repo-skills
+
+# Install all skills, and keep choosing agents and scope interactively
+npx skills add https://gitlab.com/xmenu/multi-repo-skills -s '*'
 ```
 
 ## Available skills
