@@ -3,7 +3,7 @@
 # Initialize a multi-repo workspace by running the scripts of the sibling skills in order:
 # symlinks, memory, agent-memory-symlinks, mcp-config, skills.
 #
-# Usage: create-multi-repo-workspace.sh [--only <step>] [<folder-path> ...]
+# Usage: create-multi-repo-workspace.sh [--only <step>] [<folder-path>[=<link-name>] ...]
 #
 # Run from the workspace root. The sibling scripts are located next to this skill's own
 # folder; MULTI_REPO_SKILLS_ROOT overrides that directory for non-standard installations.
@@ -26,7 +26,7 @@ attention=0
 pending=""
 
 usage() {
-  printf 'usage: %s [--only <step>] [<folder-path> ...]\n' "$(basename -- "$0")" >&2
+  printf 'usage: %s [--only <step>] [<folder-path>[=<link-name>] ...]\n' "$(basename -- "$0")" >&2
   printf 'steps: %s\n' "$STEPS" >&2
 }
 

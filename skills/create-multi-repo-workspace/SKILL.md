@@ -13,7 +13,8 @@ memory, MCP configuration and skills into the workspace root.
 
 `scripts/create-multi-repo-workspace.sh` does the whole job, by running the script of each
 sibling skill in order. Pass the folder paths to assemble, relative or absolute, exactly as
-the user gave them. Ask the user for the paths; without them the first step is skipped and
+the user gave them, including any `=<link-name>` suffix that names a link other than the
+folder's basename (see `create-multi-repo-symlinks`). Ask the user for the paths; without them the first step is skipped and
 the workspace is taken to be already assembled. Run it from the workspace root, never from
 the skill's own directory:
 

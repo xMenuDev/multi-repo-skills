@@ -3,7 +3,11 @@
 # Create one symlink per given folder in the current directory, named after the target
 # folder's basename, to assemble a multi-repo workspace.
 #
-# Usage: create-multi-repo-symlinks.sh <folder-path> [<folder-path> ...]
+# Usage: create-multi-repo-symlinks.sh <folder-path>[=<link-name>] [...]
+#
+# `=<link-name>` names the link instead of the basename, e.g. to tell apart two folders
+# with the same basename. The split is on the last `=`, and only when what follows it
+# contains no `/`.
 #
 # Run from the workspace root. Safe to re-run: an existing link is repointed, and a path
 # that exists and is not a symlink is real content, left untouched and reported.
@@ -26,25 +30,53 @@ report() {
 }
 
 if [ "$#" -eq 0 ]; then
-  printf '[error] no folder paths given — usage: %s <folder-path> [<folder-path> ...]\n' \
+  printf '[error] no folder paths given — usage: %s <folder-path>[=<link-name>] [...]\n' \
     "$(basename -- "$0")" >&2
   exit 1
 fi
 
 cwd=$(pwd -P)
 
-for folder in "$@"; do
-  name=$(basename -- "$folder")
+folders=()
+names=()
+renamed=()
+for arg in "$@"; do
+  folder=$arg
+  name=$(basename -- "$arg")
+  alias=0
+  case $arg in
+  *=*)
+    case ${arg##*=} in
+    */*) ;;
+    *) folder=${arg%=*} name=${arg##*=} alias=1 ;;
+    esac
+    ;;
+  esac
+  folders+=("$folder")
+  names+=("$name")
+  renamed+=("$alias")
+done
 
-  # Two arguments with the same basename would collide into one link: skip both.
+for i in "${!folders[@]}"; do
+  folder=${folders[$i]}
+  name=${names[$i]}
+
+  if [ "${renamed[$i]}" -eq 1 ] && { [ -z "$name" ] || [ "$name" = . ] || [ "$name" = .. ]; }; then
+    report skipped "$folder" "invalid link name '$name' — give a plain name after ="
+    skipped=$((skipped + 1))
+    problems=$((problems + 1))
+    continue
+  fi
+
+  # Two arguments with the same link name would collide into one link: skip both.
   collisions=0
-  for other in "$@"; do
-    if [ "$(basename -- "$other")" = "$name" ]; then
+  for other in "${names[@]}"; do
+    if [ "$other" = "$name" ]; then
       collisions=$((collisions + 1))
     fi
   done
   if [ "$collisions" -gt 1 ]; then
-    report skipped "$name" "basename given $collisions times — would collide into one link ($folder)"
+    report skipped "$name" "link name given $collisions times — would collide into one link ($folder); rename one with <folder-path>=<link-name>"
     skipped=$((skipped + 1))
     problems=$((problems + 1))
     continue

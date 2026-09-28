@@ -30,9 +30,48 @@ test_repo_symlinks_basename_collision() {
   mkdir -p "$WS/a/shared" "$WS/b/shared"
   run create-multi-repo-symlinks a/shared b/shared
   rc_is 0
-  has 'basename given 2 times'
+  has 'link name given 2 times'
   missing shared
   has 'status: attention'
+}
+
+test_repo_symlinks_custom_name() {
+  setup repo-symlinks-custom-name
+  mkdir -p "$WS/a/shared" "$WS/b/shared"
+  run create-multi-repo-symlinks a/shared b/shared=shared-b
+  rc_is 0
+  has '[linked] shared — -> a/shared'
+  has '[linked] shared-b — -> b/shared'
+  has 'status: ok'
+  links_to shared a/shared
+  links_to shared-b b/shared
+}
+
+test_repo_symlinks_custom_name_collision() {
+  setup repo-symlinks-custom-name-collision
+  mkdir -p "$WS/a/one" "$WS/b/two"
+  run create-multi-repo-symlinks a/one=same b/two=same
+  rc_is 0
+  has 'link name given 2 times'
+  missing same
+}
+
+test_repo_symlinks_rejects_empty_name() {
+  setup repo-symlinks-empty-name
+  mkdir -p "$WS/a/one"
+  run create-multi-repo-symlinks a/one=
+  rc_is 0
+  has "[skipped] a/one — invalid link name ''"
+  missing one
+  has 'status: attention'
+}
+
+test_repo_symlinks_equals_in_path() {
+  setup repo-symlinks-equals-in-path
+  mkdir -p "$WS/a=b/repo"
+  run create-multi-repo-symlinks a=b/repo
+  rc_is 0
+  links_to repo a=b/repo
 }
 
 test_repo_symlinks_missing_target() {

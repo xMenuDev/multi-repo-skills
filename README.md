@@ -45,7 +45,7 @@ Invoke the following in your agent's chat. The usage examples use the Claude Cod
   anything if one is missing.
 - **Usage:**
   ```text
-  /create-multi-repo-workspace [<folder-path-1> <folder-path-2> ...]
+  /create-multi-repo-workspace [<folder-path-1>[=<link-name>] <folder-path-2>[=<link-name>] ...]
   ```
   Without folder paths the workspace is taken to be already assembled and the symlink step
   is skipped. Re-run a single step with `--only <step>`, where `<step>` is one of
@@ -59,11 +59,12 @@ Invoke the following in your agent's chat. The usage examples use the Claude Cod
 - **Description:** Creates symlinks to folders specified by the user.
 - **Usage:**
   ```text
-  /create-multi-repo-symlinks <folder-path-1> <folder-path-2> [...]
+  /create-multi-repo-symlinks <folder-path-1>[=<link-name>] <folder-path-2>[=<link-name>] [...]
   ```
+  Each link is named after its folder; append `=<link-name>` to a path to name it otherwise.
 - **Example:**
   ```text
-  /create-multi-repo-symlinks ../my-backend ../my-frontend
+  /create-multi-repo-symlinks ../my-backend ../my-frontend ../other/my-backend=my-backend-legacy
   ```
 
 ### create-multi-repo-memory
