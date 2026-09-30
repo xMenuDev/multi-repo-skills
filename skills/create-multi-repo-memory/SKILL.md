@@ -27,6 +27,9 @@ do not edit the merged file afterwards: the script is the specification.
   dot-directories are skipped, and the order is sorted. A subfolder that resolves to the
   workspace itself, or to a folder containing it, is skipped: the merge would read its own
   output.
+- The file opens with a fixed paragraph saying that the workspace groups related
+  repositories, and that each top-level section holds the instructions for the folder named
+  in its heading.
 - Each sub-repo's content goes under a `` # `{folder-name}` `` heading, below a line saying
   that everything in the block is relative to that folder, and is copied **exactly as
   written** — nothing inside a block is rewritten. Every ATX heading is shifted one level

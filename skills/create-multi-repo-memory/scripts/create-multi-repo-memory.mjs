@@ -99,6 +99,12 @@ function shiftHeadings(lines, folder) {
   })
 }
 
+/** What the merged file says, before any block, about the workspace as a whole. */
+const INTRO =
+  'This workspace groups related repositories, each in its own folder: a change in one can ' +
+  'affect the others. Each top-level section below holds the instructions for the folder ' +
+  'named in its heading.'
+
 /** What every sub-repo block says about how to read the content that follows it. */
 function convention(folder) {
   return (
@@ -110,7 +116,7 @@ function convention(folder) {
 // --- Merge -----------------------------------------------------------------------------
 
 /** @type {string[]} */
-const out = []
+const out = [INTRO]
 /** @type {{folder: string, from: number, to: number}[]} */
 const blocks = []
 let examined = 0
@@ -130,7 +136,7 @@ for (const folder of subfolders()) {
     continue
   }
   const body = shiftHeadings(content.replace(/\r\n/g, '\n').replace(/\s+$/, '').split('\n'), folder)
-  if (out.length > 0) out.push('')
+  out.push('')
   const from = out.length + 1
   out.push(`# \`${folder}\``, '', convention(folder), '', ...body)
   blocks.push({ folder, from, to: out.length })
