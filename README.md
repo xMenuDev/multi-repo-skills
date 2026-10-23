@@ -2,8 +2,9 @@
 
 A collection of [Agent Skills](https://agents.md/) useful for single repo or multi-repo workspaces.
 
-Every skill runs only when you invoke it explicitly, and is never triggered automatically
-by the model. The mechanism is agent-specific, so it is declared twice:
+Every skill except `create-multi-repo-memory` runs only when you invoke it explicitly, and
+is never triggered automatically by the model. The mechanism is agent-specific, so it is
+declared twice:
 
 | Agent | Declaration | Explicit invocation |
 |---|---|---|

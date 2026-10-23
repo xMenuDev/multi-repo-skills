@@ -103,7 +103,9 @@ function shiftHeadings(lines, folder) {
 const INTRO =
   'This workspace groups related repositories, each in its own folder: a change in one can ' +
   'affect the others. Each top-level section below holds the instructions for the folder ' +
-  'named in its heading.'
+  'named in its heading. This file is generated from the AGENTS.md in each folder: to ' +
+  "change a folder's instructions, edit that folder's AGENTS.md, never this file, then " +
+  'regenerate this file with the `create-multi-repo-memory` skill.'
 
 /** What every sub-repo block says about how to read the content that follows it. */
 function convention(folder) {

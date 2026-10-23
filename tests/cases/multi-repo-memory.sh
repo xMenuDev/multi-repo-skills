@@ -31,7 +31,7 @@ EOF
   # Every block opens with its own rule, and its content is copied untouched: the path, the
   # link and the docker command are all left exactly as the sub-repo wrote them.
   file_is AGENTS.md <<'EOF'
-This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading.
+This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading. This file is generated from the AGENTS.md in each folder: to change a folder's instructions, edit that folder's AGENTS.md, never this file, then regenerate this file with the `create-multi-repo-memory` skill.
 
 # `repo-a`
 
@@ -80,7 +80,7 @@ test_memory_discards_previous_root_content() {
   rc_is 0
   hasnt 'stale content'
   file_is AGENTS.md <<'EOF'
-This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading.
+This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading. This file is generated from the AGENTS.md in each folder: to change a folder's instructions, edit that folder's AGENTS.md, never this file, then regenerate this file with the `create-multi-repo-memory` skill.
 
 # `repo-a`
 
@@ -101,7 +101,7 @@ test_memory_warns_on_level_six_headings() {
   has 'is already at level 6 — not shifted deeper'
   has 'status: attention'
   file_is AGENTS.md <<'EOF'
-This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading.
+This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading. This file is generated from the AGENTS.md in each folder: to change a folder's instructions, edit that folder's AGENTS.md, never this file, then regenerate this file with the `create-multi-repo-memory` skill.
 
 # `repo-a`
 
@@ -139,7 +139,7 @@ test_memory_normalizes_crlf_and_nested_fences() {
   run create-multi-repo-memory
   rc_is 0
   file_is AGENTS.md <<'EOF'
-This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading.
+This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading. This file is generated from the AGENTS.md in each folder: to change a folder's instructions, edit that folder's AGENTS.md, never this file, then regenerate this file with the `create-multi-repo-memory` skill.
 
 # `repo-a`
 
@@ -181,7 +181,7 @@ test_memory_ignores_a_sub_repo_pointing_at_the_workspace() {
   has '[skipped] self — it resolves to the workspace itself — not merged into it'
   # Reading its own output would nest the file one level deeper on every run.
   file_is AGENTS.md <<'EOF'
-This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading.
+This workspace groups related repositories, each in its own folder: a change in one can affect the others. Each top-level section below holds the instructions for the folder named in its heading. This file is generated from the AGENTS.md in each folder: to change a folder's instructions, edit that folder's AGENTS.md, never this file, then regenerate this file with the `create-multi-repo-memory` skill.
 
 # `repo-a`
 

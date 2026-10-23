@@ -1,7 +1,6 @@
 ---
 name: create-multi-repo-memory
 description: Generates a unified root-level AGENTS.md memory file for AI agents in a multi-repo workspace by merging the AGENTS.md of every first-level sub-repo.
-disable-model-invocation: true
 ---
 
 # Create Multi-Repo Memory
@@ -29,7 +28,9 @@ do not edit the merged file afterwards: the script is the specification.
   output.
 - The file opens with a fixed paragraph saying that the workspace groups related
   repositories, and that each top-level section holds the instructions for the folder named
-  in its heading.
+  in its heading. It then says that the file is generated: a folder's instructions are
+  changed in that folder's `AGENTS.md`, never in the merged file, which is then regenerated
+  with this skill.
 - Each sub-repo's content goes under a `` # `{folder-name}` `` heading, below a line saying
   that everything in the block is relative to that folder, and is copied **exactly as
   written** — nothing inside a block is rewritten. Every ATX heading is shifted one level
