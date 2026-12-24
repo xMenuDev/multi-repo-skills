@@ -1,6 +1,7 @@
-# Agent Skills
+# Multi-Repo Skills
 
-A collection of [Agent Skills](https://agents.md/) useful for single repo or multi-repo workspaces.
+[Agent Skills](https://agentskills.io) to assemble and maintain a multi-repo workspace: unified
+memory, MCP configs, skills and symlinks.
 
 Every skill except `create-multi-repo-memory` runs only when you invoke it explicitly, and
 is never triggered automatically by the model. The mechanism is agent-specific, so it is
