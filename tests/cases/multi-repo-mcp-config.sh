@@ -798,3 +798,132 @@ test_mcp_keeps_a_root_that_is_not_a_json_object() {
 ["not a config"]
 EOF
 }
+
+test_mcp_lists_the_variables_the_servers_reference() {
+  setup mcp-variables
+  mcp_json_fixture repo-a/.mcp.json mcpServers \
+    '    "api": { "type": "http", "url": "${API_URL:-http://localhost}", "headers": { "Authorization": "Bearer ${TOKEN}" } },
+    "local": { "command": "${CLAUDE_PROJECT_DIR}/server.sh" }'
+  mcp_json_fixture repo-b/.mcp.json mcpServers \
+    '    "db": { "command": "db", "env": { "PASSWORD": "${TOKEN}" } }'
+  mcp_json_fixture repo-b/.vscode/mcp.json servers \
+    '    "db": { "command": "db", "env": { "PASSWORD": "${env:VSCODE_TOKEN}", "ID": "${input:id}" } }'
+  run create-multi-repo-mcp-config
+  rc_is 0
+  has '[info] API_URL — optional for api (repo-a)'
+  has '[info] TOKEN — required by api (repo-a), db (repo-b) — one value for all of them'
+  has '[info] VSCODE_TOKEN — required by db (repo-b)'
+  hasnt '[info] CLAUDE_PROJECT_DIR'
+  has '[skipped] .envrc — not created — no .env.mcp or .env.mcp.example in any sub-repo'
+  missing .envrc
+}
+
+test_mcp_requires_a_variable_with_a_default_in_one_place_only() {
+  setup mcp-variables-default
+  mcp_json_fixture repo-a/.mcp.json mcpServers \
+    '    "api": { "command": "${BIN:-api}", "args": ["${BIN}"], "env": { "BIN": "${BIN:-api}" } }'
+  run create-multi-repo-mcp-config
+  has '[info] BIN — required by api (repo-a)'
+}
+
+test_mcp_lists_the_variables_of_codex_servers() {
+  setup mcp-variables-toml
+  mkdir -p "$WS/repo-a/.codex"
+  cat >"$WS/repo-a/.codex/config.toml" <<'EOF'
+[mcp_servers.inline]
+url = "https://example.com" # bearer_token_env_var = "COMMENTED"
+bearer_token_env_var = "BEARER"
+env_http_headers = { "X-Id" = "HEADER_ID", X-Key = 'HEADER_KEY' }
+
+[mcp_servers.table]
+url = "https://example.com"
+
+[mcp_servers.table.env_http_headers]
+"X-Id" = "TABLE_ID"
+
+[mcp_servers.stdio]
+command = "sh"
+args = ["-c", "echo NOT_A_REFERENCE"]
+env_vars = [
+  "FIRST", # the first
+  { name = "SECOND", source = "remote" },
+]
+
+[mcp_servers.stdio.env]
+DEBUG = "LITERAL"
+EOF
+  run create-multi-repo-mcp-config
+  rc_is 0
+  has '[info] BEARER — required by inline (repo-a)'
+  has '[info] HEADER_ID — required by inline (repo-a)'
+  has '[info] HEADER_KEY — required by inline (repo-a)'
+  has '[info] TABLE_ID — required by table (repo-a)'
+  has '[info] FIRST — required by stdio (repo-a)'
+  has '[info] SECOND — required by stdio (repo-a)'
+  hasnt 'COMMENTED —'
+  hasnt 'X-Id —'
+  hasnt 'remote —'
+  hasnt 'LITERAL —'
+}
+
+test_mcp_creates_an_envrc_for_the_env_files_of_the_sub_repos() {
+  setup mcp-envrc
+  mcp_json_fixture repo-a/.mcp.json mcpServers '    "api": { "command": "a", "env": { "T": "${TOKEN}" } }'
+  # The example alone is enough: the user may fill in the real file later.
+  printf 'TOKEN=\n' >"$WS/repo-a/.env.mcp.example"
+  run create-multi-repo-mcp-config
+  rc_is 0
+  has '[created] .envrc'
+  has '[info] .envrc — takes effect after `direnv allow`, left to the user'
+  has 'status: ok'
+  file_is .envrc <<'EOF'
+# Credentials of the MCP servers of every sub-repo, loaded by direnv (https://direnv.net)
+for d in */; do
+  watch_file "${d}.env.mcp"
+  if [ -f "${d}.env.mcp" ]; then dotenv "${d}.env.mcp"; fi
+done
+EOF
+  run create-multi-repo-mcp-config
+  has '[unchanged] .envrc'
+}
+
+test_mcp_never_prints_the_values_of_an_env_file() {
+  setup mcp-envrc-values
+  mcp_json_fixture repo-a/.mcp.json mcpServers '    "api": { "command": "a", "env": { "T": "${TOKEN}" } }'
+  printf 'TOKEN=do-not-print\n' >"$WS/repo-a/.env.mcp"
+  run create-multi-repo-mcp-config
+  has '[created] .envrc'
+  hasnt 'do-not-print'
+  if grep -rq 'do-not-print' "$WS/.envrc" "$WS/.mcp.json"; then bad 'a value was copied to the root'; else ok; fi
+}
+
+test_mcp_keeps_an_existing_envrc() {
+  setup mcp-envrc-existing
+  mcp_json_fixture repo-a/.mcp.json mcpServers '    "api": { "command": "a", "env": { "T": "${TOKEN}" } }'
+  printf 'TOKEN=x\n' >"$WS/repo-a/.env.mcp"
+  printf 'use node\n' >"$WS/.envrc"
+  run create-multi-repo-mcp-config
+  rc_is 0
+  has '[skipped] .envrc — it exists and does not load the .env.mcp of: repo-a'
+  file_is .envrc <<'EOF'
+use node
+EOF
+}
+
+test_mcp_does_not_write_an_envrc_through_a_dangling_link() {
+  setup mcp-envrc-dangling
+  mcp_json_fixture repo-a/.mcp.json mcpServers '    "api": { "command": "a" }'
+  printf 'TOKEN=x\n' >"$WS/repo-a/.env.mcp"
+  ln -s "$TMP/nowhere-$CURRENT" "$WS/.envrc"
+  run create-multi-repo-mcp-config
+  hasnt '[created] .envrc'
+  if [ ! -e "$TMP/nowhere-$CURRENT" ]; then ok; else bad 'a file was created outside the workspace'; fi
+}
+
+test_mcp_creates_no_envrc_when_nothing_needs_it() {
+  setup mcp-envrc-unneeded
+  mcp_json_fixture repo-a/.mcp.json mcpServers '    "api": { "command": "a" }'
+  run create-multi-repo-mcp-config
+  has '[info] .envrc — not needed — the servers reference no environment variables'
+  missing .envrc
+}

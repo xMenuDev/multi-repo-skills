@@ -80,6 +80,7 @@ step reports a `[warning]` or an `[error]`.
 3. Whenever the `mcp-config` step ran, including on a clean run, follow the *Report* section
    of `../create-multi-repo-mcp-config/SKILL.md`: list, per MCP server written, the sub-repo
    it came from and the command it runs. The user is being asked to trust those commands.
+   Follow its *Environment variables* section too.
 4. On `status: stopped at <step>`, report what stopped it and what was left unapplied. Do not
    work around it by running the remaining steps another way.
 

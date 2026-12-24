@@ -15,6 +15,9 @@ config files, one per tool:
 | Claude Code | `.mcp.json` | `.mcp.json` | `mcpServers` | JSON |
 | Codex | `.codex/config.toml` | `.codex/config.toml` | `mcp_servers` | TOML |
 
+It also lists the environment variables the servers reference and, when a sub-repo keeps them
+in `.env.mcp`, creates a root `.envrc` that loads them with [direnv](https://direnv.net).
+
 ## Run
 
 `scripts/create-multi-repo-mcp-config.mjs` does the whole job. Run it from the workspace
@@ -78,6 +81,62 @@ Plus:
   out of the workspace, create a file there if it dangles, or fail because the host protects
   the directory.
 
+## Environment variables
+
+The recommended layout, in each sub-repo whose servers need credentials:
+
+| File | Committed | Content |
+|---|---|---|
+| `.mcp.json`, `.codex/config.toml` | yes | references to variables, never their values |
+| `.env.mcp.example` | yes | the variables to define |
+| `.env.mcp` | no | the values |
+
+It is a default, not a requirement. The script:
+
+- lists every variable the merged servers reference, with the servers and sub-repos that use
+  it. A variable used by several sub-repos has one value for all of them;
+- creates the root `.envrc` only when a sub-repo has a `.env.mcp` or a `.env.mcp.example`. It
+  loads the `.env.mcp` of every sub-repo, so it stays the same when one is added;
+- never rewrites an existing `.envrc`, never copies or prints a value, and never runs
+  `direnv allow`.
+
+### When `.envrc` is reported as skipped
+
+This is the one file you may write yourself, and only after the user confirms. An `.envrc`
+may hold values too, as in `export TOKEN=...`: mask them whenever you print one, for example
+with `sed -E 's/=.*/=***/'`.
+
+1. **Not created**: variables are needed, but no sub-repo follows the layout above. Look for
+   how the sub-repos load them: their `.envrc`, their `*.example` files, their README. Read
+   names only: never open a file that may hold values, such as `.env` or `.env.local`.
+2. Tell the user which variables are needed and what you found, and ask whether to create an
+   `.envrc` or whether the variables are already defined elsewhere, such as in the shell
+   profile. If you found nothing, list the variables and suggest the layout above.
+3. If they want it, write an `.envrc` naming the files they confirmed:
+
+   ```sh
+   for f in repo-a/.env.mcp repo-b/.env.local; do
+     watch_file "$f"
+     if [ -f "$f" ]; then dotenv "$f"; fi
+   done
+   ```
+
+   When such a file also holds unrelated variables, as an application's `.env` does, say that
+   all of them would end up in the shell, and suggest moving the MCP ones to `.env.mcp`.
+   Load files with `dotenv`, not `source_env`: the latter runs the `.envrc` of a sub-repo
+   without direnv asking the user to approve it.
+4. **It exists and does not load the `.env.mcp` files**: show the user these lines, the same
+   the script writes, and append them only if they agree:
+
+   ```sh
+   for d in */; do
+     watch_file "${d}.env.mcp"
+     if [ -f "${d}.env.mcp" ]; then dotenv "${d}.env.mcp"; fi
+   done
+   ```
+
+## Trust
+
 Merging adopts the servers the sub-repos define, and an MCP server is a command the host will
 run with the user's permissions. That is the point of the skill, not a flaw in it — but it
 means a sub-repo the user only cloned gets a say in what the root config launches.
@@ -94,3 +153,7 @@ working around it.
 Then read the servers key of each file you wrote and list, per server, the sub-repo it came
 from and the command it runs. The user is being asked to trust those commands, so they have
 to see them without opening the files.
+
+Finally, list the variables the user has to define. If `.envrc` was created or changed, tell
+them to read it and run `direnv allow` in the workspace root, then to start the agent from a
+terminal in that folder. Never run `direnv allow` for them.

@@ -8,6 +8,9 @@
 //   - the servers key is rebuilt from the sub-repos on every run, so a server no
 //     sub-repo provides any more is dropped from the root file too.
 //
+// The servers take their credentials from environment variables: the run lists the ones they
+// reference and, when a sub-repo keeps them in `.env.mcp`, creates a root `.envrc` for direnv.
+//
 // Reading the two config dialects lives in ./lib: `jsonc.mjs` for the JSON-with-comments
 // VS Code accepts, `toml-text.mjs` for the line-level TOML model that keeps the user's
 // settings and comments intact. This file is the merge itself.
@@ -27,6 +30,20 @@ const TOOLS = [
   { tool: 'Claude Code', file: '.mcp.json', key: 'mcpServers', format: 'json' },
   { tool: 'Codex', file: path.join('.codex', 'config.toml'), key: 'mcp_servers', format: 'toml' },
 ]
+
+const ENV_FILE = '.env.mcp'
+const ENVRC = '.envrc'
+// The same text for every workspace, so adding a sub-repo does not require a new
+// `direnv allow`. It loads the variables with `dotenv`, which only reads values: `source_env`
+// on the sub-repos' own `.envrc` would run code that direnv never asked the user to approve.
+const ENVRC_TEXT = [
+  '# Credentials of the MCP servers of every sub-repo, loaded by direnv (https://direnv.net)',
+  'for d in */; do',
+  '  watch_file "${d}.env.mcp"',
+  '  if [ -f "${d}.env.mcp" ]; then dotenv "${d}.env.mcp"; fi',
+  'done',
+  '',
+].join('\n')
 
 const counts = { created: 0, updated: 0, deduped: 0, renamed: 0, skipped: 0, problems: 0 }
 
@@ -363,6 +380,77 @@ function carrySandbox(root, accepted, file) {
   }
 }
 
+// --- The environment variables the servers reference ------------------------------------
+
+// Set by Claude Code itself for the servers it starts.
+const PROVIDED = new Set(['CLAUDE_PROJECT_DIR'])
+
+/** Variable name → whether it has a default, for the references inside a JSON server. */
+function jsonEnvRefs(value, pattern, found = new Map()) {
+  if (typeof value === 'string') {
+    for (const [, name, fallback] of value.matchAll(pattern)) {
+      found.set(name, fallback !== undefined && found.get(name) !== false)
+    }
+  } else if (value && typeof value === 'object') {
+    for (const item of Object.values(value)) jsonEnvRefs(item, pattern, found)
+  }
+  return found
+}
+
+function envRefs(tool, server) {
+  if (tool.format === 'toml') {
+    return new Map([...toml.envVarsOf(server.entry)].map((name) => [name, false]))
+  }
+  const pattern = tool.vscode
+    ? /\$\{env:([A-Za-z_]\w*)\}/g
+    : /\$\{([A-Za-z_]\w*)(:-[^}]*)?\}/g
+  return jsonEnvRefs(server.value, pattern)
+}
+
+/** Variable name → `{ optional, servers }`, `servers` mapping each sub-repo to its servers. */
+const variables = new Map()
+
+function collectVariables(tool, accepted) {
+  for (const server of accepted) {
+    for (const [name, optional] of envRefs(tool, server)) {
+      if (PROVIDED.has(name)) continue
+      if (!variables.has(name)) variables.set(name, { optional: true, servers: new Map() })
+      const variable = variables.get(name)
+      variable.optional &&= optional
+      if (!variable.servers.has(server.folder)) variable.servers.set(server.folder, new Set())
+      variable.servers.get(server.folder).add(server.as)
+    }
+  }
+}
+
+function reportVariables() {
+  for (const [name, { optional, servers }] of variables) {
+    const users = [...servers].map(([folder, names]) => `${[...names].join(', ')} (${folder})`)
+    const shared = servers.size > 1 ? ' — one value for all of them' : ''
+    report('info', name, `${optional ? 'optional for' : 'required by'} ${users.join(', ')}${shared}`)
+  }
+}
+
+function writeEnvrc(folders) {
+  const providers = folders.filter((folder) =>
+    [ENV_FILE, `${ENV_FILE}.example`].some((file) => isFile(path.join(folder, file))),
+  )
+  if (lstat(ENVRC)) {
+    const loads = isFile(ENVRC) && fs.readFileSync(ENVRC, 'utf8').includes(ENV_FILE)
+    if (loads || providers.length === 0) report('unchanged', ENVRC, 'never rewritten once it exists')
+    else report('skipped', ENVRC, `it exists and does not load the ${ENV_FILE} of: ${providers.join(', ')}`)
+    return
+  }
+  if (providers.length > 0) {
+    writeFile(ENVRC, ENVRC_TEXT)
+    if (isFile(ENVRC)) report('info', ENVRC, 'takes effect after `direnv allow`, left to the user')
+  } else if (variables.size > 0) {
+    report('skipped', ENVRC, `not created — no ${ENV_FILE} or ${ENV_FILE}.example in any sub-repo`)
+  } else {
+    report('info', ENVRC, 'not needed — the servers reference no environment variables')
+  }
+}
+
 // --- Writing the root files ------------------------------------------------------------
 
 function writeFile(file, text) {
@@ -456,6 +544,7 @@ function runTool(tool, folders) {
       ? 'no sub-repo provides servers — the servers key is emptied'
       : `${accepted.length} server(s) from: ${contributors.join(', ')}`,
   )
+  collectVariables(tool, accepted)
 
   if (tool.format === 'json') writeJson(tool, accepted)
   else writeToml(tool, accepted)
@@ -473,6 +562,14 @@ for (const tool of TOOLS) {
   } catch (err) {
     report('error', tool.file, `merge failed: ${err.message}`)
   }
+}
+
+process.stdout.write(`== Environment: ${ENVRC}\n`)
+try {
+  reportVariables()
+  writeEnvrc(folders)
+} catch (err) {
+  report('error', ENVRC, `failed: ${err.message}`)
 }
 
 process.stdout.write(

@@ -276,6 +276,36 @@ export function shapeOf(entry) {
   }
 }
 
+/**
+ * The names of the environment variables an entry reads, through the Codex keys that take
+ * variable names: `bearer_token_env_var`, `env_vars` and `env_http_headers`, the latter
+ * also as a table of its own.
+ */
+export function envVarsOf(entry) {
+  const found = new Set()
+  const collect = (text, pattern) => {
+    for (const match of text.matchAll(pattern)) found.add(match[1])
+  }
+  // Values of `key = "VAR"` pairs, and strings standing alone in an array.
+  const assigned = /=\s*["']([A-Za-z_]\w*)["']/g
+  const listed = /(?:[[,]|\bname\s*=)\s*["']([A-Za-z_]\w*)["']/g
+
+  for (const table of [entry.main, ...entry.subs].filter(Boolean)) {
+    for (const statement of statements(table.body)) {
+      const path = assignedPath(statement.split('\n')[0])
+      if (!path) continue
+      const [key, ...rest] = [...table.names.slice(2), ...path.map(unquote)]
+      if (key === 'bearer_token_env_var') collect(statement, assigned)
+      else if (key === 'env_vars') collect(statement, listed)
+      else if (key === 'env_http_headers') {
+        // Inline, the first `=` opens the table: its keys and values come after it.
+        collect(rest.length > 0 ? statement : statement.slice(statement.indexOf('{')), assigned)
+      }
+    }
+  }
+  return found
+}
+
 /** The lines of an entry, verbatim, under `name` — its own or a renamed one. */
 export function emitEntry(entry, name) {
   const lines = []

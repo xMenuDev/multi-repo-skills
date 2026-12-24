@@ -9,6 +9,7 @@
 /.mcp.json
 /.vscode/mcp.json
 /.codex/config.toml
+/.envrc
 
 # Test outputs from /create-multi-repo-skills
 /.agents/

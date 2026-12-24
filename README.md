@@ -88,6 +88,8 @@ Invoke the following in your agent's chat. The usage examples use the Claude Cod
   ```text
   /create-multi-repo-mcp-config
   ```
+- **Credentials:** the run lists the environment variables the servers reference. See
+  [MCP credentials](#mcp-credentials) for the recommended way to define them.
 
 ### create-multi-repo-skills
 - **Description:** Collects all skills from `.agents/skills/` across sub-repos, copies them into a unified root `.agents/skills/` folder, and creates `.claude/skills/` symlinks pointing into it.
@@ -95,6 +97,36 @@ Invoke the following in your agent's chat. The usage examples use the Claude Cod
   ```text
   /create-multi-repo-skills
   ```
+
+## MCP credentials
+
+MCP configuration files can be committed if they reference credentials as environment
+variables instead of containing them. The recommended layout for each repository is:
+
+| File | Committed | Content |
+|---|---|---|
+| `.mcp.json`, `.codex/config.toml` | yes | references to variables, never their values |
+| `.env.mcp.example` | yes | the variables to define |
+| `.env.mcp` | no, add it to `.gitignore` | the values |
+| `.envrc` | yes | loads `.env.mcp` with [direnv](https://direnv.net) |
+
+The `.envrc` of a repository:
+
+```sh
+watch_file .env.mcp
+if [ -f .env.mcp ]; then dotenv .env.mcp; fi
+```
+
+In a workspace, `create-multi-repo-mcp-config` creates a root `.envrc` that loads the
+`.env.mcp` of every repository. Read it, then run `direnv allow` once.
+
+- Give the variables names specific to the project, such as `MYAPP_MCP_TOKEN` rather than
+  `API_KEY`: in a workspace they all share one environment.
+- Do not reuse the names in the `.env` of Docker Compose: the shell wins over that file.
+- Start the agent from a terminal in the folder: an IDE extension may not get the variables.
+
+The layout is optional. Without it the skill still lists the variables, and you can define
+them however you prefer.
 
 ## Skills reference
 
