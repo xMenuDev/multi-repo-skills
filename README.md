@@ -29,10 +29,10 @@ location — either the single project root or the root folder of the multi-repo
 
 ```bash
 # Pick interactively which skills to install
-npx skills add https://gitlab.com/xmenu/multi-repo-skills
+npx skills add xMenuDev/multi-repo-skills
 
 # Install all skills, and keep choosing agents and scope interactively
-npx skills add https://gitlab.com/xmenu/multi-repo-skills -s '*'
+npx skills add xMenuDev/multi-repo-skills -s '*'
 ```
 
 ## Available skills
@@ -153,3 +153,12 @@ one file of cases per skill from `tests/cases/`.
 The `test-repo-1` and `test-repo-2` folders are a hand-made multi-repo workspace: run the
 skills from the repository root to see them work end to end. Everything they generate at
 the root is git-ignored.
+
+## Contributing
+
+Open issues and merge requests on [GitLab](https://gitlab.com/xmenu/multi-repo-skills). The
+[GitHub repository](https://github.com/xMenuDev/multi-repo-skills) is a read-only mirror.
+
+## License
+
+[MIT](LICENSE)
